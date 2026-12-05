@@ -1,0 +1,7 @@
+model,metric,mean_change,ci_2.5%,ci_97.5%,share_of_resamples_improved
+random_forest,f1_macro,0.002016,-0.016458,0.020746,0.569
+random_forest,balanced_accuracy,0.005587,-0.012234,0.023322,0.717
+random_forest,recall_medium,-0.030745,-0.070352,0.009585,0.05
+xgboost,f1_macro,0.001233,-0.018972,0.021274,0.545
+xgboost,balanced_accuracy,0.003631,-0.015741,0.022226,0.65
+xgboost,recall_medium,-0.009039,-0.048703,0.030133,0.309

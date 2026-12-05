@@ -1,0 +1,249 @@
+{
+  "notebook": "04_expanded_dataset_models.ipynb",
+  "input_table": "data/processed/modeling_table/modeling_table.csv",
+  "random_state": 42,
+  "selection_rule": "highest grouped-CV macro F1 among tuned individual models and tuned soft voting, fixed before test evaluation",
+  "selection_candidates": [
+    "logistic_regression",
+    "svm_rbf",
+    "random_forest",
+    "xgboost",
+    "soft_voting"
+  ],
+  "selected_model": "xgboost",
+  "runner_up": "soft_voting",
+  "selection_margin_cv_f1_macro": 0.013397346755759543,
+  "selected_model_fold_spread_f1_macro": 0.12362826142557937,
+  "selection_is_statistical_tie": true,
+  "cv_scheme": "GroupKFold by season, n_splits = min(5, n_training_seasons)",
+  "cv_folds": [
+    {
+      "fold": 1,
+      "train_seasons": [
+        2021,
+        2022,
+        2024
+      ],
+      "validation_seasons": [
+        2023
+      ],
+      "direction": "mixed"
+    },
+    {
+      "fold": 2,
+      "train_seasons": [
+        2022,
+        2023,
+        2024
+      ],
+      "validation_seasons": [
+        2021
+      ],
+      "direction": "backward in time"
+    },
+    {
+      "fold": 3,
+      "train_seasons": [
+        2021,
+        2022,
+        2023
+      ],
+      "validation_seasons": [
+        2024
+      ],
+      "direction": "forward in time"
+    },
+    {
+      "fold": 4,
+      "train_seasons": [
+        2021,
+        2023,
+        2024
+      ],
+      "validation_seasons": [
+        2022
+      ],
+      "direction": "mixed"
+    }
+  ],
+  "forward_cv_folds": [
+    {
+      "fold": 1,
+      "train_seasons": [
+        2021
+      ],
+      "validation_seasons": [
+        2022
+      ],
+      "direction": "forward in time"
+    },
+    {
+      "fold": 2,
+      "train_seasons": [
+        2021,
+        2022
+      ],
+      "validation_seasons": [
+        2023
+      ],
+      "direction": "forward in time"
+    },
+    {
+      "fold": 3,
+      "train_seasons": [
+        2021,
+        2022,
+        2023
+      ],
+      "validation_seasons": [
+        2024
+      ],
+      "direction": "forward in time"
+    }
+  ],
+  "train_seasons": [
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "test_seasons": [
+    2025
+  ],
+  "train_rows": 3098,
+  "test_rows": 801,
+  "low_max": 0.6708733382584555,
+  "medium_max": 0.9401074168042932,
+  "feature_columns": [
+    "week",
+    "is_conference_game",
+    "away_is_fcs",
+    "homePregameElo",
+    "elo_diff",
+    "elo_abs_diff",
+    "log_capacity",
+    "latitude",
+    "longitude",
+    "away_travel_km",
+    "home_prior_turnout",
+    "home_turnout_trend",
+    "home_prior_games",
+    "away_draw_lift_prior",
+    "homeConference_ACC",
+    "homeConference_American Athletic",
+    "homeConference_Big 12",
+    "homeConference_Big Ten",
+    "homeConference_Conference USA",
+    "homeConference_FBS Independents",
+    "homeConference_Mid-American",
+    "homeConference_Mountain West",
+    "homeConference_Pac-12",
+    "homeConference_SEC",
+    "homeConference_Sun Belt",
+    "day_type_friday",
+    "day_type_other_day",
+    "day_type_saturday",
+    "kickoff_slot_afternoon",
+    "kickoff_slot_evening",
+    "kickoff_slot_midday",
+    "kickoff_slot_unknown",
+    "homeElo_missing",
+    "awayElo_missing",
+    "betting_spread",
+    "betting_spread_abs",
+    "betting_over_under",
+    "betting_missing",
+    "is_ranked_home",
+    "is_ranked_opponent",
+    "both_ranked",
+    "is_rivalry",
+    "is_rivalry_week_candidate",
+    "is_season_opener_home",
+    "homecoming_status_unknown",
+    "homecoming_status_verified_yes",
+    "weather_temp_c",
+    "weather_precip_mm",
+    "weather_humidity_pct",
+    "weather_wind_kmh",
+    "has_precipitation",
+    "weather_missing"
+  ],
+  "feature_groups": {
+    "original": [
+      "week",
+      "is_conference_game",
+      "away_is_fcs",
+      "homePregameElo",
+      "elo_diff",
+      "elo_abs_diff",
+      "log_capacity",
+      "latitude",
+      "longitude",
+      "away_travel_km",
+      "home_prior_turnout",
+      "home_turnout_trend",
+      "home_prior_games",
+      "away_draw_lift_prior",
+      "homeConference_ACC",
+      "homeConference_American Athletic",
+      "homeConference_Big 12",
+      "homeConference_Big Ten",
+      "homeConference_Conference USA",
+      "homeConference_FBS Independents",
+      "homeConference_Mid-American",
+      "homeConference_Mountain West",
+      "homeConference_Pac-12",
+      "homeConference_SEC",
+      "homeConference_Sun Belt",
+      "day_type_friday",
+      "day_type_other_day",
+      "day_type_saturday",
+      "kickoff_slot_afternoon",
+      "kickoff_slot_evening",
+      "kickoff_slot_midday",
+      "kickoff_slot_unknown"
+    ],
+    "elo_missing_flags": [
+      "homeElo_missing",
+      "awayElo_missing"
+    ],
+    "betting": [
+      "betting_spread",
+      "betting_spread_abs",
+      "betting_over_under",
+      "betting_missing"
+    ],
+    "rankings": [
+      "is_ranked_home",
+      "is_ranked_opponent",
+      "both_ranked"
+    ],
+    "special_events": [
+      "is_rivalry",
+      "is_rivalry_week_candidate",
+      "is_season_opener_home",
+      "homecoming_status_unknown",
+      "homecoming_status_verified_yes"
+    ],
+    "weather": [
+      "weather_temp_c",
+      "weather_precip_mm",
+      "weather_humidity_pct",
+      "weather_wind_kmh",
+      "has_precipitation",
+      "weather_missing"
+    ]
+  },
+  "class_labels": {
+    "0": "low",
+    "1": "medium",
+    "2": "high"
+  },
+  "library_versions": {
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "pandas": "3.0.6",
+    "joblib": "1.6.0"
+  },
+  "run_time_utc": "2026-12-05T01:15:22.926547+00:00"
+}

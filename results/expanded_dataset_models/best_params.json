@@ -1,0 +1,22 @@
+{
+  "logistic_regression": {
+    "model__C": 21.42302175774105
+  },
+  "svm_rbf": {
+    "model__estimator__C": 31.428808908401084,
+    "model__estimator__gamma": 0.0004335281794951569
+  },
+  "random_forest": {
+    "model__max_depth": 11,
+    "model__max_features": "sqrt",
+    "model__min_samples_leaf": 5
+  },
+  "xgboost": {
+    "model__colsample_bytree": 0.6964101864104046,
+    "model__max_depth": 5,
+    "model__min_child_weight": 7,
+    "model__n_estimators": 363,
+    "model__reg_lambda": 1.3094966900369656,
+    "model__subsample": 0.9637281608315128
+  }
+}

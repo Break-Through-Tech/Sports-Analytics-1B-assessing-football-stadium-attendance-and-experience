@@ -1,0 +1,7 @@
+model,stage,medium_games,precision_medium,recall_medium,f1_medium,medium_predicted_low,medium_predicted_high,medium_recall_near_boundary,medium_recall_far_from_boundary
+random_forest,before (as published),311,0.748201,0.66881,0.706282,56,47,,
+random_forest,before (same labels),298,0.719858,0.681208,0.7,42,53,0.639344,0.691983
+random_forest,after,298,0.749035,0.651007,0.696589,50,54,0.57377,0.670886
+xgboost,before (as published),311,0.756364,0.66881,0.709898,59,44,,
+xgboost,before (same labels),298,0.740602,0.661074,0.698582,39,62,0.590164,0.679325
+xgboost,after,298,0.746154,0.651007,0.695341,45,59,0.590164,0.666667

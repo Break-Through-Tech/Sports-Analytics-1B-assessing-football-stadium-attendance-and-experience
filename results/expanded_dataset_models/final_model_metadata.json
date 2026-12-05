@@ -1,0 +1,74 @@
+{
+  "selection_rule": "highest grouped-CV macro F1 among tuned individual models and tuned soft voting, fixed before test evaluation",
+  "selection_candidates": [
+    "logistic_regression",
+    "svm_rbf",
+    "random_forest",
+    "xgboost",
+    "soft_voting"
+  ],
+  "final_model": "xgboost",
+  "runner_up": "random_forest",
+  "selection_margin_cv_f1_macro": 0.006111888709367186,
+  "final_model_fold_spread_f1_macro": 0.1251724745193039,
+  "selection_is_statistical_tie": true,
+  "final_model_cv_f1_macro": 0.7692532179550399,
+  "final_model_test_metrics_2025": {
+    "accuracy": 0.7802746566791511,
+    "balanced_accuracy": 0.7909378045640191,
+    "precision_macro": 0.7794244428482008,
+    "recall_macro": 0.7909378045640191,
+    "f1_macro": 0.7830637517334633,
+    "roc_auc_ovr": 0.926677365760538,
+    "recall_low": 0.8873239436619719,
+    "recall_medium": 0.6510067114093959,
+    "recall_high": 0.8344827586206897,
+    "precision_medium": 0.7461538461538462,
+    "f1_medium": 0.6953405017921147
+  },
+  "wide_search_params": {
+    "random_forest": {
+      "model__class_weight": null,
+      "model__max_depth": 20,
+      "model__max_features": 0.2,
+      "model__min_samples_leaf": 1,
+      "model__min_samples_split": 6,
+      "model__n_estimators": 517
+    },
+    "xgboost": {
+      "model__colsample_bytree": 0.5371300130783798,
+      "model__gamma": 0.34990985419187237,
+      "model__learning_rate": 0.18959656966424523,
+      "model__max_depth": 5,
+      "model__min_child_weight": 1,
+      "model__n_estimators": 101,
+      "model__reg_lambda": 19.725508060017052,
+      "model__subsample": 0.9861677405155175
+    }
+  },
+  "notebook03_params_used_for_before": {
+    "random_forest": {
+      "model__max_depth": 9,
+      "model__max_features": "sqrt",
+      "model__min_samples_leaf": 13
+    },
+    "xgboost": {
+      "model__colsample_bytree": 0.6185801650879991,
+      "model__max_depth": 4,
+      "model__min_child_weight": 7,
+      "model__n_estimators": 120,
+      "model__reg_lambda": 5.054493267725887,
+      "model__subsample": 0.6053059844639466
+    }
+  },
+  "shap_sample_size": 400,
+  "bootstrap_resamples": 1000,
+  "library_versions": {
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "pandas": "3.0.6",
+    "joblib": "1.6.0",
+    "shap": "0.54.1"
+  },
+  "run_time_utc": "2026-12-05T01:19:49.047551+00:00"
+}
