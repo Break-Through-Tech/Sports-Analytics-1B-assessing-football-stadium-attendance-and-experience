@@ -1,0 +1,169 @@
+model,stage,feature,mean_abs_shap,mean_abs_shap_medium
+random_forest,before (same labels),week,0.008361,0.00826
+random_forest,before (same labels),is_conference_game,0.002261,0.003138
+random_forest,before (same labels),away_is_fcs,0.001504,0.001059
+random_forest,before (same labels),homePregameElo,0.048469,0.03538
+random_forest,before (same labels),elo_diff,0.002522,0.002915
+random_forest,before (same labels),elo_abs_diff,0.001895,0.002155
+random_forest,before (same labels),log_capacity,0.029182,0.025449
+random_forest,before (same labels),latitude,0.008292,0.00623
+random_forest,before (same labels),longitude,0.00975,0.012805
+random_forest,before (same labels),away_travel_km,0.004191,0.002884
+random_forest,before (same labels),home_prior_turnout,0.133816,0.09928
+random_forest,before (same labels),home_turnout_trend,0.023006,0.013636
+random_forest,before (same labels),home_prior_games,0.001883,0.002193
+random_forest,before (same labels),away_draw_lift_prior,0.015858,0.009184
+random_forest,before (same labels),homeConference_ACC,0.000829,0.000961
+random_forest,before (same labels),homeConference_American Athletic,0.0065,0.002528
+random_forest,before (same labels),homeConference_Big 12,0.007194,0.002332
+random_forest,before (same labels),homeConference_Big Ten,0.004413,0.001322
+random_forest,before (same labels),homeConference_Conference USA,0.001946,0.001223
+random_forest,before (same labels),homeConference_FBS Independents,5.6e-05,5e-05
+random_forest,before (same labels),homeConference_Mid-American,0.009678,0.005584
+random_forest,before (same labels),homeConference_Mountain West,0.000653,0.000738
+random_forest,before (same labels),homeConference_Pac-12,0.000403,0.000525
+random_forest,before (same labels),homeConference_SEC,0.012241,0.00454
+random_forest,before (same labels),homeConference_Sun Belt,0.000658,0.000493
+random_forest,before (same labels),day_type_friday,9.2e-05,6.7e-05
+random_forest,before (same labels),day_type_other_day,0.003202,0.002317
+random_forest,before (same labels),day_type_saturday,0.002695,0.001816
+random_forest,before (same labels),kickoff_slot_afternoon,0.001864,0.002632
+random_forest,before (same labels),kickoff_slot_evening,0.000933,0.001298
+random_forest,before (same labels),kickoff_slot_midday,0.000821,0.000864
+random_forest,before (same labels),kickoff_slot_unknown,0.0,0.0
+xgboost,before (same labels),week,0.119439,0.050487
+xgboost,before (same labels),is_conference_game,0.01318,0.015821
+xgboost,before (same labels),away_is_fcs,0.00661,0.008103
+xgboost,before (same labels),homePregameElo,0.258823,0.149396
+xgboost,before (same labels),elo_diff,0.064661,0.028379
+xgboost,before (same labels),elo_abs_diff,0.014718,0.018287
+xgboost,before (same labels),log_capacity,0.094258,0.071817
+xgboost,before (same labels),latitude,0.047475,0.04483
+xgboost,before (same labels),longitude,0.04324,0.058083
+xgboost,before (same labels),away_travel_km,0.063394,0.030347
+xgboost,before (same labels),home_prior_turnout,0.861942,0.587876
+xgboost,before (same labels),home_turnout_trend,0.096891,0.055569
+xgboost,before (same labels),home_prior_games,0.022033,0.011572
+xgboost,before (same labels),away_draw_lift_prior,0.076321,0.026887
+xgboost,before (same labels),homeConference_ACC,0.009795,0.011216
+xgboost,before (same labels),homeConference_American Athletic,0.009737,0.001412
+xgboost,before (same labels),homeConference_Big 12,0.011446,0.007798
+xgboost,before (same labels),homeConference_Big Ten,0.002921,0.001395
+xgboost,before (same labels),homeConference_Conference USA,0.001718,0.003262
+xgboost,before (same labels),homeConference_FBS Independents,0.000305,0.000914
+xgboost,before (same labels),homeConference_Mid-American,0.002384,0.001631
+xgboost,before (same labels),homeConference_Mountain West,0.000553,0.000666
+xgboost,before (same labels),homeConference_Pac-12,0.000433,0.0
+xgboost,before (same labels),homeConference_SEC,0.005624,0.0
+xgboost,before (same labels),homeConference_Sun Belt,0.001068,0.002128
+xgboost,before (same labels),day_type_friday,0.000281,0.000842
+xgboost,before (same labels),day_type_other_day,0.012417,0.004824
+xgboost,before (same labels),day_type_saturday,0.01438,0.003273
+xgboost,before (same labels),kickoff_slot_afternoon,0.019711,0.030885
+xgboost,before (same labels),kickoff_slot_evening,0.003192,0.002815
+xgboost,before (same labels),kickoff_slot_midday,0.008872,0.003365
+xgboost,before (same labels),kickoff_slot_unknown,0.0,0.0
+random_forest,after,week,0.009949,0.008386
+random_forest,after,is_conference_game,0.001192,0.001281
+random_forest,after,away_is_fcs,0.000597,0.000721
+random_forest,after,homePregameElo,0.049123,0.035287
+random_forest,after,elo_diff,0.00495,0.005864
+random_forest,after,elo_abs_diff,0.002298,0.002801
+random_forest,after,log_capacity,0.026506,0.024908
+random_forest,after,latitude,0.008737,0.009283
+random_forest,after,longitude,0.010162,0.011574
+random_forest,after,away_travel_km,0.007089,0.006073
+random_forest,after,home_prior_turnout,0.163207,0.118959
+random_forest,after,home_turnout_trend,0.016551,0.011895
+random_forest,after,home_prior_games,0.00813,0.008592
+random_forest,after,away_draw_lift_prior,0.012715,0.007323
+random_forest,after,homeConference_ACC,0.001012,0.001076
+random_forest,after,homeConference_American Athletic,0.002694,0.001485
+random_forest,after,homeConference_Big 12,0.007189,0.002607
+random_forest,after,homeConference_Big Ten,0.002952,0.001592
+random_forest,after,homeConference_Conference USA,0.003074,0.001866
+random_forest,after,homeConference_FBS Independents,0.000212,0.000292
+random_forest,after,homeConference_Mid-American,0.007481,0.004719
+random_forest,after,homeConference_Mountain West,0.000373,0.000504
+random_forest,after,homeConference_Pac-12,0.000951,0.000476
+random_forest,after,homeConference_SEC,0.00846,0.003669
+random_forest,after,homeConference_Sun Belt,0.000739,0.000915
+random_forest,after,day_type_friday,0.00022,0.000284
+random_forest,after,day_type_other_day,0.001879,0.001332
+random_forest,after,day_type_saturday,0.002001,0.001591
+random_forest,after,kickoff_slot_afternoon,0.002527,0.003766
+random_forest,after,kickoff_slot_evening,0.000945,0.001195
+random_forest,after,kickoff_slot_midday,0.001057,0.001287
+random_forest,after,kickoff_slot_unknown,2.1e-05,2.7e-05
+random_forest,after,homeElo_missing,0.000521,0.00032
+random_forest,after,awayElo_missing,0.000599,0.000573
+random_forest,after,betting_spread,0.005428,0.007111
+random_forest,after,betting_spread_abs,0.002863,0.003842
+random_forest,after,betting_over_under,0.003477,0.004846
+random_forest,after,betting_missing,8.8e-05,0.000102
+random_forest,after,is_ranked_home,0.021904,0.009695
+random_forest,after,is_ranked_opponent,0.005811,0.003417
+random_forest,after,both_ranked,0.002282,0.001625
+random_forest,after,is_rivalry,0.002207,0.00122
+random_forest,after,is_rivalry_week_candidate,0.000456,0.000372
+random_forest,after,is_season_opener_home,0.00052,0.000637
+random_forest,after,homecoming_status_unknown,1e-05,1.1e-05
+random_forest,after,homecoming_status_verified_yes,1.4e-05,1.8e-05
+random_forest,after,weather_temp_c,0.006336,0.00608
+random_forest,after,weather_precip_mm,0.000661,0.000843
+random_forest,after,weather_humidity_pct,0.00338,0.003899
+random_forest,after,weather_wind_kmh,0.002831,0.003592
+random_forest,after,has_precipitation,0.00023,0.000289
+random_forest,after,weather_missing,7.4e-05,7.7e-05
+xgboost,after,week,0.165579,0.024382
+xgboost,after,is_conference_game,0.009884,0.003509
+xgboost,after,away_is_fcs,0.001558,0.001302
+xgboost,after,homePregameElo,0.326419,0.186419
+xgboost,after,elo_diff,0.047971,0.020735
+xgboost,after,elo_abs_diff,0.031289,0.02721
+xgboost,after,log_capacity,0.132486,0.097703
+xgboost,after,latitude,0.092521,0.104003
+xgboost,after,longitude,0.084959,0.100197
+xgboost,after,away_travel_km,0.106988,0.032753
+xgboost,after,home_prior_turnout,1.088153,0.44716
+xgboost,after,home_turnout_trend,0.105618,0.044836
+xgboost,after,home_prior_games,0.111499,0.059599
+xgboost,after,away_draw_lift_prior,0.106637,0.022789
+xgboost,after,homeConference_ACC,0.007654,0.008503
+xgboost,after,homeConference_American Athletic,0.010348,0.001605
+xgboost,after,homeConference_Big 12,0.045146,0.012795
+xgboost,after,homeConference_Big Ten,0.011863,0.003708
+xgboost,after,homeConference_Conference USA,0.013056,0.001324
+xgboost,after,homeConference_FBS Independents,0.000466,0.000888
+xgboost,after,homeConference_Mid-American,0.025155,0.011581
+xgboost,after,homeConference_Mountain West,0.000514,0.0
+xgboost,after,homeConference_Pac-12,0.00776,0.001214
+xgboost,after,homeConference_SEC,0.019303,0.00457
+xgboost,after,homeConference_Sun Belt,0.001956,0.000899
+xgboost,after,day_type_friday,0.000549,0.00041
+xgboost,after,day_type_other_day,0.037997,0.001981
+xgboost,after,day_type_saturday,0.023589,0.003175
+xgboost,after,kickoff_slot_afternoon,0.026824,0.059372
+xgboost,after,kickoff_slot_evening,0.03911,0.001878
+xgboost,after,kickoff_slot_midday,0.020977,0.004261
+xgboost,after,kickoff_slot_unknown,0.0,0.0
+xgboost,after,homeElo_missing,0.001351,0.000262
+xgboost,after,awayElo_missing,0.002998,0.0
+xgboost,after,betting_spread,0.068795,0.049902
+xgboost,after,betting_spread_abs,0.031697,0.04663
+xgboost,after,betting_over_under,0.047101,0.055327
+xgboost,after,betting_missing,6.5e-05,0.0
+xgboost,after,is_ranked_home,0.110096,0.002881
+xgboost,after,is_ranked_opponent,0.060126,0.015509
+xgboost,after,both_ranked,0.006304,0.007095
+xgboost,after,is_rivalry,0.025053,0.003007
+xgboost,after,is_rivalry_week_candidate,0.007689,0.00202
+xgboost,after,is_season_opener_home,0.007298,0.011018
+xgboost,after,homecoming_status_unknown,0.0,0.0
+xgboost,after,homecoming_status_verified_yes,0.0,0.0
+xgboost,after,weather_temp_c,0.069749,0.034748
+xgboost,after,weather_precip_mm,0.01419,0.025175
+xgboost,after,weather_humidity_pct,0.056178,0.044134
+xgboost,after,weather_wind_kmh,0.036396,0.027115
+xgboost,after,has_precipitation,0.001074,0.001
+xgboost,after,weather_missing,0.00015,7.8e-05

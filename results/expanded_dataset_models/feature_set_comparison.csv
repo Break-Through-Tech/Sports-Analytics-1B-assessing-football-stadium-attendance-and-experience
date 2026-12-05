@@ -1,0 +1,19 @@
+training_rows,feature_set,model,n_train,n_features,n_cv_folds,cv_f1_macro,cv_f1_macro_std,cv_roc_auc,test_f1_macro_2025
+2021-2024,original_features,logistic_regression,3098,32,4,0.738015,0.048833,0.892949,0.771519
+2021-2024,original_features,random_forest,3098,32,4,0.751347,0.051063,0.900321,0.769179
+2021-2024,original_features,xgboost,3098,32,4,0.756694,0.053683,0.900974,0.787864
+2021-2024,all_features,logistic_regression,3098,52,4,0.742828,0.062018,0.885468,0.772705
+2021-2024,all_features,random_forest,3098,52,4,0.753734,0.041242,0.902464,0.772297
+2021-2024,all_features,xgboost,3098,52,4,0.76837,0.047224,0.902153,0.787839
+2021-2024,all_minus_weather,logistic_regression,3098,46,4,0.738304,0.06543,0.885919,0.76476
+2021-2024,all_minus_weather,random_forest,3098,46,4,0.759656,0.04433,0.903081,0.772389
+2021-2024,all_minus_weather,xgboost,3098,46,4,0.769217,0.049823,0.905543,0.782218
+2023-2024 original rows,original_features,logistic_regression,1558,32,2,0.764574,0.02431,0.904665,0.788925
+2023-2024 original rows,original_features,random_forest,1558,32,2,0.783289,0.028899,0.912361,0.785304
+2023-2024 original rows,original_features,xgboost,1558,32,2,0.772415,0.00459,0.914101,0.768422
+2023-2024 original rows,all_features,logistic_regression,1558,52,2,0.738829,0.046137,0.889614,0.792196
+2023-2024 original rows,all_features,random_forest,1558,52,2,0.77358,0.017339,0.908508,0.784129
+2023-2024 original rows,all_features,xgboost,1558,52,2,0.76641,0.005732,0.910672,0.768602
+2023-2024 original rows,all_minus_weather,logistic_regression,1558,46,2,0.759231,0.021118,0.898958,0.79589
+2023-2024 original rows,all_minus_weather,random_forest,1558,46,2,0.780682,0.024605,0.911119,0.773096
+2023-2024 original rows,all_minus_weather,xgboost,1558,46,2,0.773984,0.006916,0.913607,0.765248

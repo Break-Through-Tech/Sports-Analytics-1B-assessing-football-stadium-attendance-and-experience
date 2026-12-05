@@ -1,0 +1,13 @@
+measure,value
+variance of turnout explained by team averages (train),0.7622
+2025 accuracy of 'predict each team's usual class' (teams seen in training),0.717364
+2025 macro F1 of 'predict each team's usual class',0.717388
+"corr(home_prior_turnout, turnout_rate)",0.850924
+"corr(betting_spread, elo_diff)",-0.901573
+"corr(is_ranked_home, homePregameElo)",0.624684
+share of games with is_rivalry = 1,0.032572
+share of games with both_ranked = 1,0.052578
+share of games with is_season_opener_home = 1,0.095922
+share of games with homecoming_status_verified_yes = 1,0.008464
+share of games with has_precipitation = 1,0.081046
+share of all games within 3 points of a class boundary,0.186971

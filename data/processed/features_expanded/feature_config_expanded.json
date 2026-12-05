@@ -42,8 +42,8 @@
     "1": "medium",
     "2": "high"
   },
-  "low_max": 0.6707054373522457,
-  "medium_max": 0.9399290546206432,
+  "low_max": 0.6708733382584555,
+  "medium_max": 0.9401074168042932,
   "train_seasons": [
     2021,
     2022,
@@ -51,8 +51,8 @@
     2024
   ],
   "test_season": 2025,
-  "train_rows": 3099,
-  "test_rows": 806,
+  "train_rows": 3098,
+  "test_rows": 801,
   "output_columns": [
     "week",
     "is_conference_game",

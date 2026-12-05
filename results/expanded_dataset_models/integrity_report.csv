@@ -1,0 +1,27 @@
+check,status,detail
+unique game_id,PASS,0 duplicated game ids
+"unique game (season, date, home, away)",PASS,0 duplicated games
+no fully duplicated rows,PASS,0 fully duplicated rows
+no identical feature vectors,PASS,0 rows share an identical feature vector with another row
+split values,PASS,"split values: ['test', 'train']"
+test split = test season only,PASS,test seasons [2025]
+train seasons strictly before test season,PASS,"train seasons [2021, 2022, 2023, 2024]"
+no game in both train and test,PASS,0 overlapping game ids
+every train game is earlier than every test game,PASS,"last train game 2024-12-08, first test game 2025-08-23"
+row counts match config,PASS,"train 3098, test 801"
+class thresholds come from training seasons only,PASS,low <= 0.6709 < medium <= 0.9401 < high
+target consistent with turnout_rate,PASS,0 inconsistent labels
+target / turnout_rate have no missing values,PASS,checked
+class shares per split (info),PASS,"{'test:1': 0.372, 'test:2': 0.362, 'test:0': 0.266, 'train:0': 0.333, 'train:2': 0.333, 'train:1': 0.333}"
+no post-game / target columns among features,PASS,banned columns: []
+no identifier columns among features,PASS,id columns in features: []
+all features numeric (encoded),PASS,non-numeric: []
+no feature with |corr| > 0.95 to turnout_rate,PASS,"strongest: {'home_prior_turnout': 0.851, 'homePregameElo': 0.591, 'is_ranked_home': 0.395}"
+missing values left for in-pipeline imputation (info),PASS,"share missing by feature: {'away_travel_km': 0.183, 'home_prior_turnout': 0.033, 'home_turnout_trend': 0.033, 'away_draw_lift_prior': 0.093, 'betting_spread': 0.005, 'betting_spread_abs': 0.005, 'betting_over_under': 0.005, 'weather_temp_c': 0.004, 'weather_precip_mm': 0.004, 'weather_humidity_pct': 0.004, 'weather_wind_kmh': 0.004}"
+"weather = observed, not forecast",WARN,weather_* features are observed at kickoff; a forecast would be needed in production. Notebook 04 reports an ablation without weather.
+home_prior_turnout uses strictly earlier home games only,PASS,0 of 3899 rows differ from an independent recomputation
+a team's first observed home game has no prior turnout,PASS,129 first-observed games
+rankings published before kickoff (week 1 poll = preseason poll),PASS,"2023 regular week-1 AP top 4: ['Georgia', 'Michigan', 'Ohio State', 'Alabama']"
+original games carry identical raw values in the merged table,PASS,"{'season': 0, 'week': 0, 'homeTeam': 0, 'awayTeam': 0, 'venue': 0, 'attendance': 0, 'homePregameElo': 0, 'awayPregameElo': 0}"
+in_original_dataset only flags 2023-2025 games,PASS,2359 original games in the combined table
+every original game is in the combined table,WARN,"6 original games not in combined table: {'2024 Kennesaw State': 1, '2025 Kennesaw State': 5} (removed by the >125% turnout rule once capacity corrections use training seasons only)"
