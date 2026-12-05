@@ -1,8 +1,8 @@
 # Expanded Features Documentation (2021–2025) — Issue #20
 
 ## Generated Outputs
-* **Master cleaned dataset:** `data/processed/expanded_fbs_games_2021_2025.csv` (3,905 rows, 69 columns; post-game leakage columns removed)
-* **Encoded train/test splits:** `data/processed/features_expanded/train_features_expanded.csv` (3,099 rows, seasons 2021–2024) and `test_features_expanded.csv` (806 rows, season 2025)
+* **Master cleaned dataset:** `data/processed/expanded_fbs_games_2021_2025.csv` (3,899 rows, 69 columns; post-game leakage columns removed)
+* **Encoded train/test splits:** `data/processed/features_expanded/train_features_expanded.csv` (3,098 rows, seasons 2021–2024) and `test_features_expanded.csv` (801 rows, season 2025)
 * **Preprocessing artifacts:** `data/processed/features_expanded/preprocessor_expanded.joblib` and `feature_config_expanded.json`
 * **Reproducible pipeline script:** `build_expanded_features.py`
 
@@ -10,8 +10,10 @@
 
 ## Cleaning & Harmonization Summary
 * **Schema alignment (2021–2025):** Stripped UTF-8 BOMs (`\ufeff`) and normalized `PascalCase` columns in 2021–2022 game, betting, and ranking CSVs to match the `camelCase` 2023–2025 schema.
-* **Filtering & stadium validation:** Applied the Notebook 01 rules across all 5 seasons (completed regular-season non-neutral FBS home games with reported attendance; mapped 20 team-name variants to `stadiums-geocoded.csv`; dropped UAB and relocated/wrong-stadium venues; corrected outdated capacities where median attendance > 110% of listed capacity; removed >125% outliers and capped turnout at `1.0`).
+* **Filtering & stadium validation:** Applied the Notebook 01 rules across all 5 seasons (completed regular-season non-neutral FBS home games with reported attendance; mapped 20 team-name variants to `stadiums-geocoded.csv`; dropped UAB and relocated/wrong-stadium venues; corrected outdated capacities where the **training-season** (2021–2024) median attendance > 110% of listed capacity; removed >125% outliers and capped turnout at `1.0`).
 * **Target thresholds (train-only 2021–2024):** `low <= 0.671`, `0.671 < medium <= 0.940`, `high > 0.940`.
+* **Leakage fixes (combined modeling table work):** capacity corrections and the fill values for missing pregame Elo (minimum away Elo, median home Elo) are now learned from the training seasons 2021–2024 only. Before, they also used 2025 (test) attendance and Elo. As a result Coastal Carolina's corrected capacity is 22,104 (was 22,217, a 2025 value), Kennesaw State is no longer corrected (its correction came only from 2025 crowds), and its 6 games above 125% of listed capacity are dropped (1 in 2024, 5 in 2025). See `MODELING_TABLE_AND_LEAKAGE_REVIEW.md`.
+* **Model-ready table:** the encoded files in `features_expanded/` are median-imputed with training-set statistics. For cross-validation use the un-imputed combined table in `data/processed/modeling_table/` (built by `build_modeling_table.py`), where imputation happens inside each fold.
 
 ---
 

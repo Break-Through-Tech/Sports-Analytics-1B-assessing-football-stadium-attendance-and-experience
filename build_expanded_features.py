@@ -16,6 +16,11 @@ PROCESSED_DIR = Path("data/processed")
 OUT_FEATURES_DIR = PROCESSED_DIR / "features_expanded"
 OUT_FEATURES_DIR.mkdir(parents=True, exist_ok=True)
 
+# Held-out test season. Every statistic that is learned from the data during cleaning
+# (capacity corrections, Elo fill values, target thresholds) is computed from the
+# training seasons only (season < TEST_SEASON), so nothing from the test season leaks in.
+TEST_SEASON = 2025
+
 # Team-name mappings from Notebook 01 (games -> geocoded stadiums)
 STADIUM_TEAM_MAPPING = {
     "App State": "Appalachian State",
@@ -177,25 +182,44 @@ def load_and_clean_games() -> pd.DataFrame:
     )
     clean = clean[~wrong_stadium].copy()
 
-    # Fix outdated capacities (median attendance > 110% of listed capacity)
-    team_med = clean.groupby("homeTeam")["attendance"].transform("median")
-    team_max = clean.groupby("homeTeam")["attendance"].transform("max")
-    outdated = team_med > clean["capacity"] * 1.10
+    # Fix outdated capacities (median attendance > 110% of listed capacity).
+    # Leakage fix (Issue: combined modeling table): the team median/max attendance is
+    # computed from TRAINING seasons only. Earlier versions used every season, so 2025
+    # attendance (the test target) could change a stadium's capacity, and with it the
+    # 2025 turnout labels and the log_capacity feature.
+    is_train_season = clean["season"] < TEST_SEASON
+    train_att = clean.loc[is_train_season].groupby("homeTeam")["attendance"]
+    team_med = clean["homeTeam"].map(train_att.median())
+    team_max = clean["homeTeam"].map(train_att.max())
+    outdated = (team_med > clean["capacity"] * 1.10).fillna(False)
     clean["capacity_listed"] = clean["capacity"]
     clean.loc[outdated, "capacity"] = team_max[outdated]
+    if outdated.any():
+        print(
+            "Capacity corrected (train-season attendance) for:",
+            clean.loc[outdated].groupby("homeTeam")["capacity"].first().to_dict(),
+        )
 
     # Turnout rate & outlier cap
     clean["turnout_rate"] = clean["attendance"] / clean["capacity"]
+    n_before = len(clean)
     clean = clean[clean["turnout_rate"] <= 1.25].copy()
+    print(f"Dropped {n_before - len(clean)} games with turnout > 125% of capacity")
     clean["turnout_rate"] = clean["turnout_rate"].clip(upper=1.0)
 
-    # Handle missing pregame Elo cleanly
+    # Handle missing pregame Elo cleanly.
+    # Leakage fix: fill values come from the training seasons only (previously from all
+    # seasons including the 2025 test season). Missing away Elo is almost always an FCS
+    # opponent, so it is filled with the weakest training-season Elo; the *_missing flags
+    # keep the information that the value was imputed.
+    is_train_season = clean["season"] < TEST_SEASON
     clean["awayElo_missing"] = clean["awayPregameElo"].isna().astype(int)
-    min_away_elo = clean["awayPregameElo"].min()
+    min_away_elo = clean.loc[is_train_season, "awayPregameElo"].min()
     clean["awayPregameElo"] = clean["awayPregameElo"].fillna(min_away_elo)
 
     clean["homeElo_missing"] = clean["homePregameElo"].isna().astype(int)
-    clean["homePregameElo"] = clean["homePregameElo"].fillna(clean["homePregameElo"].median())
+    median_home_elo = clean.loc[is_train_season, "homePregameElo"].median()
+    clean["homePregameElo"] = clean["homePregameElo"].fillna(median_home_elo)
 
     # Standardized join keys (Issue #20)
     clean["game_id"] = clean["id"]
@@ -477,7 +501,8 @@ def main():
     categorical_features = ["day_type", "kickoff_slot", "homeConference", "homecoming_status"]
     all_features = numeric_features + categorical_features
 
-    test_season = int(df["season"].max())
+    test_season = TEST_SEASON
+    assert int(df["season"].max()) == test_season, "TEST_SEASON must be the latest season"
     train_df = df[df["season"] < test_season].copy()
     test_df = df[df["season"] == test_season].copy()
 
