@@ -82,25 +82,43 @@ jupyter lab
 | 1 | `01_eda_feature_engineering.ipynb` | EDA, data cleaning, feature engineering, target definition, train/test split | `data/processed/cleaned_fbs_games.csv`, `data/processed/features/` |
 | 2 | `02_baseline_model.ipynb` | Logistic regression baseline vs. majority-class dummy | `data/train_test_df/`, `results/baseline/` |
 | 3 | `03_candidate_models.ipynb` | Candidate models, season-grouped CV, hyperparameter tuning, model selection, test evaluation | `results/candidate_models/` |
+| 4 | `04_expanded_dataset_models.ipynb` | The same models and protocol on the combined 2021-2025 modeling table (original data + Issue #20 features), plus forward-in-time CV and a feature-set comparison | `results/expanded_dataset_models/` |
+
+Notebook 04 reads the combined modeling table. To rebuild it from the raw data, run these from the project root before opening the notebook:
+
+```bash
+python build_expanded_features.py   # clean 2021-2025 games and join betting, rankings, weather, special events
+python build_modeling_table.py      # merge with the original cleaned data, encode, run integrity/leakage checks
+```
+
+The merge and the leakage review are documented in [`data/MODELING_TABLE_AND_LEAKAGE_REVIEW.md`](data/MODELING_TABLE_AND_LEAKAGE_REVIEW.md).
 
 **Project structure**
 
 ```
 ├── data_fetch.py                 # Pulls 2023-2025 regular-season games from the CFBD API
+├── build_expanded_features.py    # Cleans 2021-2025 games and engineers the Issue #20 features
+├── build_modeling_table.py       # Merges original + expanded data into one modeling table
+├── validate_modeling_table.py    # Integrity and leakage checks for the modeling table
 ├── requirements.txt
 ├── data/
 │   ├── raw/                      # CFBD game data and stadium capacity/location datasets
 │   ├── processed/
 │   │   ├── cleaned_fbs_games.csv # Cleaned FBS home games
-│   │   └── features/             # Encoded train/test features, fitted preprocessor, feature config
+│   │   ├── features/             # Encoded train/test features, fitted preprocessor, feature config
+│   │   ├── expanded_fbs_games_2021_2025.csv  # Cleaned 2021-2025 games with Issue #20 features
+│   │   ├── features_expanded/    # Imputed/encoded 2021-2025 train/test features (Issue #20)
+│   │   └── modeling_table/       # Combined modeling table, config and integrity report
 │   └── train_test_df/            # X/y train and test splits
 ├── notebooks/
 │   ├── 01_eda_feature_engineering.ipynb
 │   ├── 02_baseline_model.ipynb
-│   └── 03_candidate_models.ipynb
+│   ├── 03_candidate_models.ipynb
+│   └── 04_expanded_dataset_models.ipynb
 └── results/
     ├── baseline/                 # Baseline metrics, confusion matrix, predictions, model
-    └── candidate_models/         # CV and test comparisons, best params, tuned RF and XGBoost models
+    ├── candidate_models/         # CV and test comparisons, best params, tuned RF and XGBoost models
+    └── expanded_dataset_models/  # Same outputs for the combined 2021-2025 table (Notebook 04)
 ```
 
 ---
@@ -253,6 +271,40 @@ Random forest was selected. Its lead over XGBoost is only 0.004, so the two are 
 - **Medium turnout is the hardest class** for every model (about two thirds found), and almost all its errors go to a neighboring class. This is a feature and data limitation rather than a model choice problem.
 - Tree models (random forest, XGBoost) clearly beat the linear and SVM models in cross-validation, where a model must predict an unseen season after learning from only one. On the 2025 test season the gap to the logistic regression baseline is smaller (about 0.01 macro F1), which suggests the engineered features, especially prior turnout history, already carry most of the signal.
 - Random forest and XGBoost are essentially tied. Random forest is more stable across seasons, XGBoost finds slightly more medium-turnout games and scored a little higher on 2025. Both are reasonable choices.
+
+**Expanded dataset: 2021-2025 with new features (Notebook 04)**
+
+The original cleaned data was merged with two more seasons (2021-2022) and 20 new features (betting lines, poll rankings, rivalry, season-opener and homecoming flags, and kickoff weather) into one modeling table: 3,899 games and 52 features. Train is 2021-2024 (3,098 games), test is 2025 (801 games), and season-grouped CV now has 4 folds. The leakage review fixed three issues: capacity corrections and Elo fill values used the 2025 test season, and the earlier feature files were imputed before CV. Details are in [`data/MODELING_TABLE_AND_LEAKAGE_REVIEW.md`](data/MODELING_TABLE_AND_LEAKAGE_REVIEW.md).
+
+| Model (tuned) | Grouped-CV macro F1 | 2025 accuracy | 2025 macro F1 | 2025 ROC AUC |
+|---------------|---------------------|---------------|---------------|--------------|
+| **XGBoost (selected)** | **0.768** | 0.784 | **0.788** | 0.929 |
+| Random forest | 0.754 | 0.769 | 0.772 | 0.925 |
+| Soft voting | 0.755 | 0.777 | 0.779 | 0.932 |
+| Logistic regression | 0.743 | 0.769 | 0.773 | 0.920 |
+| RBF SVM | 0.732 | 0.762 | 0.764 | 0.902 |
+| Dummy | 0.148 | 0.266 | 0.140 | 0.500 |
+
+- XGBoost and random forest remain the statistically tied leading pair. XGBoost is the numerical winner on the larger dataset.
+- The new features add about +0.01 CV macro F1 for XGBoost. Rankings are the most useful new group, and weather adds nothing (it is also observed rather than forecast).
+- A forward-in-time CV check gives the same model ranking.
+- The class thresholds changed (low up to 67.1%, high above 94.0%) and the test set has 801 games, so these scores are not directly comparable with the table above.
+
+**Before/after: tuning the top models (Notebook 04, Part 2)**
+
+Random forest and XGBoost were re-tuned with a wider randomized search (30 iterations each, grouped-CV macro F1). The same pre-set rule then chose the final model: **XGBoost** (CV macro F1 0.769), statistically tied with random forest (0.763). The fair comparison uses the same 801 test games and the same labels. "Before" is Notebook 03's setup (2023-2024 games, 32 features, Notebook 03 hyperparameters) and "after" is the combined table (2021-2024, 52 features, new hyperparameters):
+
+| 2025 test | RF before | RF after | XGBoost before | XGBoost after (final) |
+|-----------|-----------|----------|----------------|-----------------------|
+| Macro F1 | 0.778 | 0.780 | 0.782 | 0.783 |
+| Balanced accuracy | 0.783 | 0.789 | 0.788 | 0.791 |
+| ROC AUC | 0.918 | 0.929 | 0.926 | 0.927 |
+| Recall low / medium / high | 0.869 / 0.681 / 0.800 | 0.878 / 0.651 / 0.838 | 0.864 / 0.661 / 0.838 | 0.887 / 0.651 / 0.834 |
+
+- **The new data did not measurably improve the models.** Macro F1 changed by +0.001 to +0.002, and the paired-bootstrap 95% intervals are about [-0.02, +0.02].
+- **The medium class did not improve.** Recall went down slightly (by 0.01-0.03). About a fifth of medium games lie within 3 points of a class cut-off, and that is where most of the medium errors are.
+- **SHAP shows the same drivers before and after:** prior turnout, home Elo, stadium size. The original features carry 83-86% of the SHAP importance.
+- **Why:** team averages alone explain 76% of turnout, many new features repeat Elo (the betting spread correlates -0.90 with the Elo difference), and the event features touch only 1-10% of games. Features that explain game-to-game changes for the same team (current record, ticket prices, TV slot) are the most promising next step.
 
 ---
 
