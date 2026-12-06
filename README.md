@@ -1,6 +1,6 @@
 # Assessing Football Stadium Attendance and Experience During the Regular Season
 
-Predicting whether an FBS college football home game will have **low, medium, or high stadium turnout** relative to capacity, using game, matchup, stadium, and historical attendance data from the 2023-2025 regular seasons.
+Predicting whether an FBS college football home game will have **low, medium, or high stadium turnout** relative to capacity, using game, matchup, stadium, betting, ranking, and historical attendance data from the 2021-2025 regular seasons. Includes a small demo dashboard that predicts the turnout class for any matchup.
 
 ---
 
@@ -19,10 +19,11 @@ Predicting whether an FBS college football home game will have **low, medium, or
 ## 🎯 **Project Highlights**
 
 - Built a three-class classification model (low, medium, high turnout) that predicts stadium turnout for FBS home games before kickoff, using only pre-game information.
-- The selected **tuned Random Forest** reached **0.771 macro F1, 76.8% accuracy and 0.911 ROC AUC** on the held-out 2025 season, compared with 0.152 macro F1 for a majority-class baseline. Tuned XGBoost performed equally well (0.776 macro F1), and both were kept as the leading models.
-- Cleaned and validated 11,087 raw games down to 2,365 FBS home games with reliable attendance and stadium capacity, fixing team-name mismatches, outdated stadiums, and outdated capacities.
+- The final model, a **tuned XGBoost** trained on 2021-2024 with 52 features, reached **0.783 macro F1, 78.0% accuracy and 0.927 ROC AUC** on the held-out 2025 season (801 games), compared with 0.140 macro F1 for a majority-class baseline. Random forest was a statistically tied runner-up.
+- Cleaned and validated the raw CFBD game data into **3,899 FBS home games (2021-2025)** with reliable attendance and stadium capacity, fixing team-name mismatches, outdated stadiums, and outdated capacities, then joined betting lines, poll rankings, kickoff weather and special-event flags.
 - Engineered leakage-safe features (kickoff slot, Elo matchup strength, travel distance, prior turnout history) and used a **time-based split** and **season-grouped cross-validation**, so the model is always evaluated on a season it has not seen.
-- Found that a program's own turnout history, stadium size, and matchup quality are the strongest signals, which gives athletic departments concrete levers to look at when planning their gameday strategy.
+- Found that a program's own turnout history, team strength (Elo), and stadium size are the strongest signals. The extra 2021-2022 seasons and 20 new features did not measurably improve the models, which points to game-to-game drivers (team record, ticket prices, TV slot) as the next data to collect.
+- Built a **demo dashboard** (plain HTML/CSS/JS and a standard-library Python server) that shows the final model's metrics, confusion matrix and SHAP importance, and predicts low / medium / high probabilities for any two teams.
 
 ---
 
@@ -52,7 +53,7 @@ pip install -r requirements.txt
 pip install xgboost
 ```
 
-`xgboost` is used in `03_candidate_models.ipynb`. The saved models were trained with scikit-learn 1.9.1, xgboost 3.4.1, pandas 3.0.6 and joblib 1.6.0, and the `.joblib` files should be loaded with the same versions.
+`xgboost` is used in Notebooks 03 and 04 and by the final model the dashboard loads. The saved models were trained with scikit-learn 1.9.1, xgboost 3.4.1, pandas 3.0.6 and joblib 1.6.0, and the `.joblib` files should be loaded with the same versions.
 
 **4. Access the data**
 
@@ -91,7 +92,17 @@ python build_expanded_features.py   # clean 2021-2025 games and join betting, ra
 python build_modeling_table.py      # merge with the original cleaned data, encode, run integrity/leakage checks
 ```
 
-The merge and the leakage review are documented in [`data/MODELING_TABLE_AND_LEAKAGE_REVIEW.md`](data/MODELING_TABLE_AND_LEAKAGE_REVIEW.md).
+The new features and the leakage fixes are documented in [`data/EXPANDED_FEATURES_DOCUMENTATION.md`](data/EXPANDED_FEATURES_DOCUMENTATION.md), and the integrity checks are in [`validate_modeling_table.py`](validate_modeling_table.py) (results in `data/processed/modeling_table/integrity_report.csv`).
+
+**6. Run the demo dashboard**
+
+The dashboard loads the final saved model (`results/expanded_dataset_models/final_selected_model.joblib`) and needs no extra packages: the server uses only the Python standard library plus the packages above. From the project root, with the virtual environment active:
+
+```bash
+python dashboard/server.py
+```
+
+Then open http://localhost:8000 in a browser, and press `Ctrl+C` in the terminal to stop it. Keep the terminal open while using the page, and open it through the server (not by double-clicking `index.html`), because the page gets its data from the server. If port 8000 is busy, change `PORT` at the top of `dashboard/server.py`.
 
 **Project structure**
 
@@ -102,23 +113,31 @@ The merge and the leakage review are documented in [`data/MODELING_TABLE_AND_LEA
 ├── validate_modeling_table.py    # Integrity and leakage checks for the modeling table
 ├── requirements.txt
 ├── data/
-│   ├── raw/                      # CFBD game data and stadium capacity/location datasets
+│   ├── raw/                      # CFBD games, betting, rankings, weather, special events, stadium datasets
 │   ├── processed/
 │   │   ├── cleaned_fbs_games.csv # Cleaned FBS home games
 │   │   ├── features/             # Encoded train/test features, fitted preprocessor, feature config
 │   │   ├── expanded_fbs_games_2021_2025.csv  # Cleaned 2021-2025 games with Issue #20 features
 │   │   ├── features_expanded/    # Imputed/encoded 2021-2025 train/test features (Issue #20)
 │   │   └── modeling_table/       # Combined modeling table, config and integrity report
-│   └── train_test_df/            # X/y train and test splits
+│   ├── train_test_df/            # X/y train and test splits
+│   └── *.md                      # Data source, expanded-feature and special-event notes
 ├── notebooks/
 │   ├── 01_eda_feature_engineering.ipynb
 │   ├── 02_baseline_model.ipynb
 │   ├── 03_candidate_models.ipynb
 │   └── 04_expanded_dataset_models.ipynb
-└── results/
-    ├── baseline/                 # Baseline metrics, confusion matrix, predictions, model
-    ├── candidate_models/         # CV and test comparisons, best params, tuned RF and XGBoost models
-    └── expanded_dataset_models/  # Same outputs for the combined 2021-2025 table (Notebook 04)
+├── results/
+│   ├── baseline/                 # Baseline metrics, confusion matrix, predictions, model
+│   ├── candidate_models/         # CV and test comparisons, best params, tuned RF and XGBoost models
+│   └── expanded_dataset_models/  # Same outputs for the combined 2021-2025 table, plus the final model
+│                                 # (final_selected_model.joblib, final_model_metadata.json) and SHAP
+├── dashboard/                    # Demo dashboard
+│   ├── server.py                 # Loads the final model, serves the page, /api/summary and /api/predict
+│   ├── index.html                # Page layout
+│   ├── app.js                    # Fills in metrics and calls the prediction endpoint
+│   └── style.css                 # Styling
+└── docs/images/                  # Dashboard screenshots used in this README
 ```
 
 ---
@@ -129,7 +148,7 @@ This project was completed as part of the **Break Through Tech AI Program**, thr
 
 **Host organization and objective:** Our host is an independent sports analytics initiative focused on improving fan engagement through data-driven insights. College football stadiums vary widely in attendance from game to game: some games fill nearly every seat, while others draw only a fraction of capacity. The objective was to use college football game and venue data to build a classification model that predicts how full a stadium will be for a home game, and to identify which factors contribute to a strong gameday turnout.
 
-**Scope:** The project covers FBS home games from the 2023, 2024 and 2025 regular seasons. The original challenge framed the task as binary (high vs. low turnout). The team chose a **three-class target (low, medium, high)** so that the many sold-out games are separated from games that are well attended but not full, and from games with clearly weak turnout.
+**Scope:** The project first covered FBS home games from the 2023, 2024 and 2025 regular seasons (Notebooks 01-03), then added the 2021 and 2022 seasons and 20 new features (Notebook 04). The final model is trained on 2021-2024 and tested on 2025. The original challenge framed the task as binary (high vs. low turnout). The team chose a **three-class target (low, medium, high)** so that the many sold-out games are separated from games that are well attended but not full, and from games with clearly weak turnout.
 
 **Real-world significance:** Empty seats mean lost ticket, concession and parking revenue, and a weaker atmosphere for fans and players. A model that flags which upcoming games are at risk of low turnout lets athletic departments act early, for example through targeted promotions, ticket pricing, scheduling decisions, or student-section incentives. The feature analysis also shows which factors (opponent quality, kickoff time, day of week, travel distance) are associated with turnout, which can inform longer-term scheduling strategy.
 
@@ -144,8 +163,13 @@ This project was completed as part of the **Break Through Tech AI Program**, thr
 | Regular-season games, 2023-2025 | [College Football Data (CFBD) API](https://collegefootballdata.com) `/games` endpoint | JSON exported to CSV | 11,087 games, 34 columns |
 | FBS and FCS stadiums | Stadium capacity and location tables | CSV | 250 FBS and 152 FCS stadiums |
 | Geocoded stadiums | Stadium capacity, team, latitude and longitude | CSV | 253 stadiums |
+| Regular-season games, 2021-2022 (Notebook 04) | CFBD API | CSV | 2,454 + 3,705 games |
+| Betting lines, 2021-2025 (Notebook 04) | CFBD betting lines API | CSV | 17,384 rows (several providers per game) |
+| Poll rankings, 2021-2025 (Notebook 04) | CFBD rankings API (AP Top 25, Coaches Poll) | CSV | 9,332 rows |
+| Kickoff weather, 2021-2025 (Notebook 04) | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) | CSV | 4,412 FBS home games |
+| Special events, 2021-2025 (Notebook 04) | Derived from the game data plus manual verification (rivalry, season opener, homecoming) | CSV | 4,412 FBS home games |
 
-The game data includes teams, conferences, kickoff time, venue, attendance, pre-game and post-game Elo ratings, scores and win probabilities. The stadium data provides capacity and location, which are needed to turn raw attendance into turnout relative to capacity.
+The game data includes teams, conferences, kickoff time, venue, attendance, pre-game and post-game Elo ratings, scores and win probabilities. The stadium data provides capacity and location, which are needed to turn raw attendance into turnout relative to capacity. Sources and caveats for the Notebook 04 data are listed in [`data/ADDITIONAL_DATA_SOURCES_README.md`](data/ADDITIONAL_DATA_SOURCES_README.md).
 
 **Key EDA insights**
 
@@ -183,6 +207,20 @@ All post-game columns (scores, post-game Elo, post-game win probability, excitem
 | Historical demand | `home_prior_turnout`, `home_turnout_trend`, `home_prior_games`, `away_draw_lift_prior`, all computed only from earlier games |
 | Conference | `homeConference` (one-hot encoded) |
 
+**Expanded features (Notebook 04)**
+
+The same cleaning steps were applied to 2021-2025 (`build_expanded_features.py`), giving **3,899 FBS home games**. 20 new features were joined by game ID, for **52 features** in total:
+
+| Group | Features |
+|-------|----------|
+| Missing-Elo flags | `homeElo_missing`, `awayElo_missing` |
+| Betting | `betting_spread`, `betting_spread_abs`, `betting_over_under`, `betting_missing` |
+| Rankings | `is_ranked_home`, `is_ranked_opponent`, `both_ranked` |
+| Special events | `is_rivalry`, `is_rivalry_week_candidate`, `is_season_opener_home`, homecoming status (one-hot) |
+| Weather at kickoff | `weather_temp_c`, `weather_precip_mm`, `weather_humidity_pct`, `weather_wind_kmh`, `has_precipitation`, `weather_missing` |
+
+All features are documented in [`data/EXPANDED_FEATURES_DOCUMENTATION.md`](data/EXPANDED_FEATURES_DOCUMENTATION.md).
+
 **Challenges and assumptions**
 
 - The stadium data was partly outdated, so several teams had to be removed or have their capacities corrected.
@@ -205,10 +243,13 @@ All post-game columns (scores, post-game Elo, post-game win probability, excitem
 
 The thresholds are saved in `data/processed/features/feature_config.json` so new games are labeled with the same cut points.
 
+For the final model (Notebook 04, trained on 2021-2024) the same rule gives **low up to 67.1%, medium 67.1% to 94.0%, high above 94.0%**, saved as `low_max` and `medium_max` in `data/processed/modeling_table/modeling_table_config.json`.
+
 **Training setup**
 
 - **Time-based split:** training on 2023-2024 (1,559 games), testing on 2025 (806 games). This mirrors real use, predicting a future season from past ones.
 - **Season-grouped cross-validation:** each fold holds out one whole training season (train on 2024 and validate on 2023, then train on 2023 and validate on 2024), so no validation-season game is used in training.
+- **Notebook 04 (final model):** training on 2021-2024 (3,098 games), testing on 2025 (801 games), with 4 season-grouped CV folds plus a forward-in-time CV check (always train on earlier seasons, validate on the next one).
 - **Preprocessing:** median imputation for numeric features, one-hot encoding for categorical features (categories with fewer than 30 training games grouped as infrequent), and standard scaling for linear and kernel models. All preprocessing is fitted inside each fold to avoid leakage.
 - **Main metrics:** macro F1 and balanced accuracy, because both weight the three classes equally. Accuracy, macro precision and recall, and one-vs-rest ROC AUC are also reported.
 
@@ -243,11 +284,15 @@ The selection rule was fixed in advance: choose the tuned model with the highest
 
 Random forest was selected. Its lead over XGBoost is only 0.004, so the two are treated as a practically tied high-performing tier, and both tuned models are saved. Random forest was also the more stable of the two across the validation seasons (0.745 and 0.742 macro F1).
 
+**Final model selection (Notebook 04)**
+
+On the combined 2021-2025 table, random forest and XGBoost were re-tuned with a wider randomized search (30 iterations each), and the same pre-set rule was applied. **XGBoost was selected as the final model** (grouped-CV macro F1 0.769 vs. 0.763 for random forest, a statistical tie). It is a pipeline of median imputation and XGBoost (`max_depth=5`, `n_estimators=101`, `learning_rate≈0.19`, `reg_lambda≈19.7`), saved as `results/expanded_dataset_models/final_selected_model.joblib`, with its parameters and test metrics in `final_model_metadata.json`.
+
 ---
 
 ## 📈 **Results & Key Findings**
 
-**Test-season performance (2025, 806 games)**
+**Notebook 03: test-season performance on the original 2023-2025 data (2025, 806 games)**
 
 | Model | Accuracy | Balanced accuracy | Macro F1 | ROC AUC (OvR) |
 |-------|----------|-------------------|----------|---------------|
@@ -263,10 +308,10 @@ Random forest was selected. Its lead over XGBoost is only 0.004, so the two are 
 
 ![Baseline confusion matrix](results/baseline/confusion_matrix.png)
 
-**Key findings**
+**Key findings (Notebook 03)**
 
 - Every model beats the dummy baseline by a wide margin, so the engineered features carry real information about turnout.
-- The selected random forest classifies about **3 out of 4 games correctly** and separates the classes well (ROC AUC 0.911).
+- Notebook 03's selected random forest classifies about **3 out of 4 games correctly** and separates the classes well (ROC AUC 0.911).
 - **Low and high turnout are predicted well.** The random forest finds 90% of low-turnout games and 77% of high-turnout games, and it never predicted high for a low-turnout game.
 - **Medium turnout is the hardest class** for every model (about two thirds found), and almost all its errors go to a neighboring class. This is a feature and data limitation rather than a model choice problem.
 - Tree models (random forest, XGBoost) clearly beat the linear and SVM models in cross-validation, where a model must predict an unseen season after learning from only one. On the 2025 test season the gap to the logistic regression baseline is smaller (about 0.01 macro F1), which suggests the engineered features, especially prior turnout history, already carry most of the signal.
@@ -274,11 +319,11 @@ Random forest was selected. Its lead over XGBoost is only 0.004, so the two are 
 
 **Expanded dataset: 2021-2025 with new features (Notebook 04)**
 
-The original cleaned data was merged with two more seasons (2021-2022) and 20 new features (betting lines, poll rankings, rivalry, season-opener and homecoming flags, and kickoff weather) into one modeling table: 3,899 games and 52 features. Train is 2021-2024 (3,098 games), test is 2025 (801 games), and season-grouped CV now has 4 folds. The leakage review fixed three issues: capacity corrections and Elo fill values used the 2025 test season, and the earlier feature files were imputed before CV. Details are in [`data/MODELING_TABLE_AND_LEAKAGE_REVIEW.md`](data/MODELING_TABLE_AND_LEAKAGE_REVIEW.md).
+The original cleaned data was merged with two more seasons (2021-2022) and 20 new features (betting lines, poll rankings, rivalry, season-opener and homecoming flags, and kickoff weather) into one modeling table: 3,899 games and 52 features. Train is 2021-2024 (3,098 games), test is 2025 (801 games), and season-grouped CV now has 4 folds. The leakage review fixed three issues: capacity corrections and Elo fill values used the 2025 test season, and the earlier feature files were imputed before CV. Details are in [`data/EXPANDED_FEATURES_DOCUMENTATION.md`](data/EXPANDED_FEATURES_DOCUMENTATION.md), and every check is re-run by [`validate_modeling_table.py`](validate_modeling_table.py).
 
-| Model (tuned) | Grouped-CV macro F1 | 2025 accuracy | 2025 macro F1 | 2025 ROC AUC |
+| Model (tuned, first search) | Grouped-CV macro F1 | 2025 accuracy | 2025 macro F1 | 2025 ROC AUC |
 |---------------|---------------------|---------------|---------------|--------------|
-| **XGBoost (selected)** | **0.768** | 0.784 | **0.788** | 0.929 |
+| **XGBoost** | **0.768** | 0.784 | **0.788** | 0.929 |
 | Random forest | 0.754 | 0.769 | 0.772 | 0.925 |
 | Soft voting | 0.755 | 0.777 | 0.779 | 0.932 |
 | Logistic regression | 0.743 | 0.769 | 0.773 | 0.920 |
@@ -289,6 +334,7 @@ The original cleaned data was merged with two more seasons (2021-2022) and 20 ne
 - The new features add about +0.01 CV macro F1 for XGBoost. Rankings are the most useful new group, and weather adds nothing (it is also observed rather than forecast).
 - A forward-in-time CV check gives the same model ranking.
 - The class thresholds changed (low up to 67.1%, high above 94.0%) and the test set has 801 games, so these scores are not directly comparable with the table above.
+- These are the first-search hyperparameters. The final model comes from the wider search below, so its 2025 scores (0.783 macro F1) differ slightly from this row.
 
 **Before/after: tuning the top models (Notebook 04, Part 2)**
 
@@ -306,25 +352,78 @@ Random forest and XGBoost were re-tuned with a wider randomized search (30 itera
 - **SHAP shows the same drivers before and after:** prior turnout, home Elo, stadium size. The original features carry 83-86% of the SHAP importance.
 - **Why:** team averages alone explain 76% of turnout, many new features repeat Elo (the betting spread correlates -0.90 with the Elo difference), and the event features touch only 1-10% of games. Features that explain game-to-game changes for the same team (current record, ticket prices, TV slot) are the most promising next step.
 
+**Final model: XGBoost on the 2025 test season (801 games)**
+
+| Accuracy | Balanced accuracy | Macro precision | Macro recall | Macro F1 | ROC AUC (OvR) | Grouped-CV macro F1 |
+|----------|-------------------|-----------------|--------------|----------|---------------|---------------------|
+| 0.780 | 0.791 | 0.779 | 0.791 | **0.783** | 0.927 | 0.769 |
+
+| Class | Precision | Recall | F1 | Games |
+|-------|-----------|--------|----|-------|
+| Low | 0.791 | 0.887 | 0.836 | 213 |
+| Medium | 0.746 | 0.651 | 0.695 | 298 |
+| High | 0.801 | 0.834 | 0.818 | 290 |
+
+Confusion matrix (rows = actual, columns = predicted):
+
+| | Pred low | Pred medium | Pred high |
+|---|---|---|---|
+| **Low** | 189 | 23 | 1 |
+| **Medium** | 45 | 194 | 59 |
+| **High** | 5 | 43 | 242 |
+
+- The final model gets **about 4 out of 5 games right** and almost never confuses the two extremes (1 low game predicted high, 5 high games predicted low).
+- Medium is still the hardest class, and its errors are split between low and high. Most of them are games close to a cut-off.
+- The most important features by mean |SHAP| are `home_prior_turnout` (by far), `homePregameElo`, `week`, `log_capacity`, `home_prior_games` and `is_ranked_home`.
+- Stacking scored slightly higher on 2025 (0.796 macro F1), but it was not a selection candidate (it is only scored on test), so the pre-set rule was kept.
+
+**Demo dashboard**
+
+The `dashboard/` folder contains a small demo of the final model (see step 6 of Setup and Installation to run it). It is plain HTML, CSS and JavaScript served by a Python standard-library server, with no extra libraries. The page shows:
+
+- the final model's test metrics, confusion matrix, per-class scores and top 15 SHAP features
+- a model comparison table and 8 real 2025 games with the model's predicted probabilities
+- the data sources
+- a **predictor**: pick a home team, an away team, the week, day, kickoff time and whether either team is ranked or the game is a rivalry, and the model returns the probability of low, medium and high turnout
+
+![Dashboard predictor](docs/images/dashboard_predictor.png)
+
+![Dashboard metrics](docs/images/dashboard_metrics.png)
+
+How a future game is turned into features (`build_features` in `dashboard/server.py`):
+
+| Feature | Source in the demo |
+|---------|--------------------|
+| Stadium capacity, location, conference | Home team's most recent home game |
+| Elo ratings and Elo difference | Each team's most recent pre-game Elo |
+| Prior turnout, trend, prior games, away draw lift | All 2021-2025 games, computed the same way as `build_expanded_features.py` |
+| Travel distance, FCS opponent, conference game | Stadium coordinates and team lists |
+| Week, day, kickoff slot, ranked, rivalry | Chosen by the user |
+| Betting line and weather | Unknown before the game, so left empty and filled with the training median by the model's imputer |
+
+Sanity checks: the server recomputes the 2025 metrics from the saved model on startup, and they match `final_model_metadata.json` exactly. Demo matchups behave as expected, for example Alabama vs. Auburn and Michigan vs. Ohio State predict about 99% high, and Kent State vs. Akron predicts mostly low (about 81%). Only the 129 teams that hosted a game in the data can be picked as the home team. Any of the 241 teams, including FCS opponents, can be the away team.
+
 ---
 
 ## 🚀 **Next Steps**
 
 **Limitations**
 
-- Only three seasons of data are available, so cross-validation uses two folds and small score differences should not be over-read.
-- Historical turnout features use earlier games within the same season, so the model predicts turnout as the season progresses rather than for a whole season before it starts.
+- Five seasons of data give only four season-grouped CV folds, and model scores vary by about 0.12 macro F1 between folds, so small score differences (such as XGBoost vs. random forest) should not be over-read.
+- Historical turnout features use earlier games, so the model works best as the season progresses. In the demo, a future game uses each team's history up to the end of 2025.
+- Weather is the observed kickoff weather rather than a forecast, and the betting line is not known far ahead of a game. The demo fills both with training medians.
+- Rivalry flags come from a curated list that is not exhaustive, and only 34 homecoming games could be verified, so the event features touch few games.
 - The stadium capacity data was partly outdated. Some teams were removed instead of having their capacity entered by hand, which reduces coverage.
 - The analysis covers FBS home games only. FCS games could not be included because of limited stadium coverage.
 - The three-class target differs from the binary framing in the original challenge, and the class thresholds depend on the training-season distribution.
 
 **With more time and resources**
 
-- Add **weather data** (temperature, precipitation) from [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) for each game's location and kickoff time.
+- Add features that change from game to game for the same team: **current win-loss record**, **ticket prices**, and **TV network and time slot**. These are the most promising way to improve the medium class.
 - Add **enrollment** from [IPEDS](https://nces.ed.gov/ipeds/) and **local population and income** from the [Census ACS](https://www.census.gov/data/developers/data-sets/acs-5year.html).
-- Explore ticket price, betting lines, rivalry flags, homecoming games and TV network as features, focused on improving the medium class.
-- Add earlier seasons to strengthen validation and verify stadium capacities so removed teams can be added back.
-- Use SHAP to explain individual predictions, and build a simple dashboard that scores upcoming games for athletic departments.
+- Use weather **forecasts** instead of observed weather, so the weather features match what is known before a game.
+- Verify stadium capacities so removed teams can be added back, and finish verifying rivalry and homecoming dates.
+- Extend the dashboard: explain each prediction with SHAP, load upcoming schedules automatically from the CFBD API, and host it so athletic departments can use it.
 - Compare the three-class model against a binary high vs. low version, and document how moving the thresholds changes the results.
 
 ---
@@ -342,7 +441,8 @@ This project is licensed under the MIT License.
 - [College Football Attendance: A Panel Study of the Football Bowl Subdivision](https://www.tandfonline.com/doi/abs/10.1080/00036846.2013.866208), Applied Economics
 - [Does College Football Have an Attendance Problem?](https://athleticdirectoru.com/articles/does-college-football-have-an-attendance-problem/), Athletic Director U
 - [Attendance Drops for College Football](https://www.npr.org/2019/08/24/753962604/attendance-drops-for-college-football), NPR
-- scikit-learn: https://scikit-learn.org, XGBoost: https://xgboost.readthedocs.io
+- Open-Meteo Historical Weather API: https://open-meteo.com/en/docs/historical-weather-api
+- scikit-learn: https://scikit-learn.org, XGBoost: https://xgboost.readthedocs.io, SHAP: https://shap.readthedocs.io
 
 ---
 
