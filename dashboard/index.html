@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stadium Turnout Predictor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Break Through Tech AI Studio · Sports Analytics 1B</p>
+    <h1>College Football Stadium Turnout</h1>
+    <p class="sub">Predicting whether an FBS home game will have <b>low</b>, <b>medium</b> or <b>high</b> turnout before kickoff.
+      Final model: <b id="model-name">XGBoost</b>, trained on <span id="train-info">2021-2024</span>, tested on the unseen 2025 season.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- KPI tiles -->
+  <section class="kpis" id="kpis"></section>
+
+  <!-- Predictor -->
+  <section class="card predictor">
+    <h2>Predict an upcoming game</h2>
+    <p class="muted">Pick two teams. The model builds the features from each team's 2021-2025 history and returns the class probabilities.</p>
+
+    <div class="form">
+      <label>Home team
+        <select id="home"></select>
+      </label>
+      <span class="vs">vs</span>
+      <label>Away team
+        <select id="away"></select>
+      </label>
+    </div>
+
+    <div class="form small">
+      <label>Week
+        <select id="week"></select>
+      </label>
+      <label>Day
+        <select id="day">
+          <option value="saturday">Saturday</option>
+          <option value="friday">Friday</option>
+          <option value="other_day">Other day</option>
+        </select>
+      </label>
+      <label>Kickoff
+        <select id="kickoff">
+          <option value="midday">Midday (before 1:30 pm)</option>
+          <option value="afternoon" selected>Afternoon</option>
+          <option value="evening">Evening (after 5:30 pm)</option>
+          <option value="unknown">TBD</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="home_ranked"> Home ranked</label>
+      <label class="check"><input type="checkbox" id="away_ranked"> Away ranked</label>
+      <label class="check"><input type="checkbox" id="rivalry"> Rivalry</label>
+    </div>
+
+    <button id="go">Predict turnout</button>
+
+    <div id="result" class="result hidden">
+      <div class="verdict">Predicted turnout: <span id="verdict" class="pill"></span></div>
+      <div class="probs" id="probs"></div>
+      <p class="muted" id="inputs"></p>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <!-- Confusion matrix -->
+    <section class="card">
+      <h2>Confusion matrix <span class="tag">2025 test season</span></h2>
+      <p class="muted">Rows = actual class, columns = predicted class.</p>
+      <div class="cm" id="cm"></div>
+    </section>
+
+    <!-- Per class -->
+    <section class="card">
+      <h2>Per-class metrics</h2>
+      <table id="perclass"></table>
+      <p class="muted" id="cutoffs"></p>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <!-- SHAP -->
+    <section class="card">
+      <h2>Feature importance <span class="tag">mean |SHAP|</span></h2>
+      <p class="muted">Top 15 features of the final XGBoost model.</p>
+      <div id="shap" class="bars"></div>
+    </section>
+
+    <!-- Model comparison -->
+    <section class="card">
+      <h2>Model comparison <span class="tag">2025 test season</span></h2>
+      <table id="comparison"></table>
+      <p class="muted">The final model was chosen by grouped cross-validation macro F1 (by season), fixed before looking at the test set.</p>
+    </section>
+  </div>
+
+  <!-- Examples -->
+  <section class="card">
+    <h2>Example predictions <span class="tag">real 2025 games</span></h2>
+    <table id="examples"></table>
+  </section>
+
+  <!-- Data sources -->
+  <section class="card">
+    <h2>Data sources</h2>
+    <ul class="sources">
+      <li><b>CollegeFootballData (CFBD) API</b> — 2021-2025 games: teams, venues, kickoff, attendance, Elo ratings</li>
+      <li><b>CFBD betting lines</b> — spread and over/under</li>
+      <li><b>CFBD rankings</b> — AP Top 25 / Coaches Poll</li>
+      <li><b>Open-Meteo Historical Weather API</b> — temperature, rain, humidity, wind at each stadium</li>
+      <li><b>FBS / FCS stadium tables + geocoded stadiums</b> — capacity and location (travel distance)</li>
+      <li><b>Special events</b> — rivalry games, season openers, homecoming</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="wrap muted">Demo predictions for future games use each team's latest data; betting line and weather are unknown before the game and are filled with the training median.</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
